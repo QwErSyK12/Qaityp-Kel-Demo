@@ -1,0 +1,12 @@
+{
+  "name": "qaityp-kel-bot",
+  "version": "0.1.0",
+  "description": "Qaityp Kel: WhatsApp bot that fills empty weekday slots in salons and barbershops",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js"
+  },
+  "engines": { "node": ">=18" },
+  "license": "UNLICENSED",
+  "private": true
+}
