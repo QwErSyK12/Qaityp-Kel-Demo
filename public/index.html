@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Qaityp Kel — bot</title>
+<link rel="icon" href="logo.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+  :root{--ink:#0E2A3B;--sub:#4A5B66;--brand:#0891B2;--brandD:#0E7490;--gold:#F2B705;--green:#16A34A;--greenBg:#DCFCE7;--red:#E5484D;
+    --cell:#E3EEF2;--bg:#F4F8FA;--chat:#EEF3F6;--out:#FFFFFF;--in:#D3EFF6;--line:#DCE6EB}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+  header{display:flex;align-items:center;gap:14px;padding:14px 24px;background:#fff;border-bottom:1px solid var(--line)}
+  header img{height:36px}
+  .wm{font-family:Unbounded,Inter,sans-serif;font-weight:600;font-size:22px;letter-spacing:-.02em}
+  .wm span{color:var(--brand)}
+  .badge{font-size:12px;font-weight:600;padding:4px 10px;border-radius:99px;background:var(--cell);color:var(--brandD)}
+  .badge.live{background:var(--greenBg);color:var(--green)}
+  header .sp{flex:1}
+  button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:9px 16px;font-weight:600}
+  .primary{background:var(--brand);color:#fff}.primary:hover{background:var(--brandD)}
+  .ghost{background:var(--cell);color:var(--ink)}
+  main{display:grid;grid-template-columns:minmax(300px,380px) minmax(300px,380px) 1fr;gap:20px;padding:20px 24px;align-items:start}
+  .card{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden}
+  .phone{display:flex;flex-direction:column;height:calc(100vh - 120px);min-height:520px}
+  .phead{display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--brandD);color:#fff}
+  .av{width:34px;height:34px;border-radius:50%;background:#fff;display:grid;place-items:center;flex:none}
+  .av img{width:24px}
+  .phead b{display:block;font-size:15px}.phead small{opacity:.85;font-size:12px}
+  .phead select{margin-left:auto;font:inherit;font-size:13px;border-radius:8px;border:0;padding:4px 6px}
+  .msgs{flex:1;overflow:auto;padding:14px;background:var(--chat);display:flex;flex-direction:column;gap:8px}
+  .m{max-width:88%;padding:8px 11px;border-radius:12px;font-size:14px;line-height:1.38;white-space:pre-wrap;box-shadow:0 1px 1px rgba(0,0,0,.06)}
+  .m.out{align-self:flex-start;background:var(--out);border-top-left-radius:4px}
+  .m.in{align-self:flex-end;background:var(--in);border-top-right-radius:4px}
+  .m .foot{display:block;margin-top:6px;font-size:12px;color:var(--sub)}
+  .m .meta{display:block;text-align:right;font-size:11px;color:var(--sub);margin-top:3px}
+  .m .err{display:block;color:var(--red);font-size:11px;margin-top:4px}
+  .opts{display:flex;flex-direction:column;gap:4px;margin-top:8px}
+  .opts button{background:#F1F8FA;color:var(--brandD);padding:7px 10px;border-radius:8px;font-size:13px;text-align:center}
+  .opts button:disabled{opacity:.55;cursor:default}
+  .empty{margin:auto;color:var(--sub);font-size:14px;text-align:center;padding:20px}
+  form{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line);background:#fff}
+  form input{flex:1;font:inherit;font-size:14px;padding:9px 12px;border:1px solid var(--line);border-radius:10px}
+  .side{display:flex;flex-direction:column;gap:20px}
+  .sec{padding:16px 18px}
+  h3{margin:0 0 12px;font-size:15px}
+  .muted{color:var(--sub);font-size:13px}
+  table.cal{border-collapse:separate;border-spacing:4px;width:100%}
+  .cal th{font-size:12px;color:var(--sub);font-weight:600;text-align:left}
+  .cal td{font-size:12px;border-radius:8px;padding:6px 8px;background:var(--cell);color:#2B4A5A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:140px}
+  .cal td.t{background:none;color:var(--sub);font-weight:600;width:48px}
+  .cal td.free{background:#fff;border:1.5px dashed #F0A8AA;color:var(--red)}
+  .cal td.qk{background:var(--greenBg);color:var(--green);font-weight:600}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .stat{background:var(--bg);border-radius:12px;padding:10px 12px}
+  .stat b{display:block;font-size:20px}.stat span{font-size:12px;color:var(--sub)}
+  .cl{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:6px 0;border-bottom:1px solid var(--line)}
+  .cl:last-child{border:0}
+  .tag{font-size:11px;font-weight:600;border-radius:99px;padding:2px 8px;white-space:nowrap}
+  .tag.ok{background:var(--greenBg);color:var(--green)}.tag.no{background:#F1F3F5;color:var(--sub)}.tag.b{background:var(--cell);color:var(--brandD)}
+  @media (max-width:1100px){main{grid-template-columns:1fr 1fr}.side{grid-column:1/-1}}
+  @media (max-width:1000px){#hint{display:none}}
+  @media (max-width:700px){main{grid-template-columns:minmax(0,1fr);padding:12px;gap:12px}.phone{height:72vh;min-height:420px}
+    header{flex-wrap:wrap;padding:10px 12px;gap:8px}header .sp{display:none}.wm{font-size:18px}button{padding:8px 12px}}
+</style>
+</head>
+<body>
+<header>
+  <img src="logo.svg" alt="">
+  <div class="wm">qaityp <span>kel</span></div>
+  <span class="badge" id="mode"></span>
+  <span class="muted" id="hint" hidden></span>
+  <div class="sp"></div>
+  <button class="ghost" id="lang" hidden></button>
+  <button class="primary" id="scan"></button>
+  <button class="ghost" id="reset"></button>
+</header>
+<main>
+  <section class="card phone">
+    <div class="phead"><div class="av"><img src="logo.svg" alt=""></div><div><b id="ownerTitle"></b><small id="ownerSub"></small></div></div>
+    <div class="msgs" id="ownerMsgs"></div>
+    <form data-party="owner"><input autocomplete="off"><button class="primary">➤</button></form>
+  </section>
+  <section class="card phone">
+    <div class="phead"><div class="av"><img src="logo.svg" alt=""></div><div><b id="bizTitle"></b><small id="clientSub"></small></div><select id="clientSel"></select></div>
+    <div class="msgs" id="clientMsgs"></div>
+    <form data-party="client"><input autocomplete="off"><button class="primary">➤</button></form>
+  </section>
+  <div class="side">
+    <section class="card sec"><h3 id="calTitle"></h3><table class="cal" id="cal"></table></section>
+    <section class="card sec"><h3 id="resTitle"></h3><div class="stats" id="stats"></div></section>
+    <section class="card sec"><h3 id="baseTitle"></h3><div id="base"></div><p class="muted" id="rulesNote"></p></section>
+  </div>
+</main>
+<!--STATIC-->
+<script>
+const L = {
+  ru:{scan:'Найти пустые окна',reset:'Сброс',sim:'Симулятор',twilio:'WhatsApp · Twilio',meta:'WhatsApp · Meta',owner:'Владелец',ownerSub:'чат с Qaityp Kel',client:'Клиент',
+    empty:'Нажмите «Найти пустые окна» или напишите «окна»',emptyC:'Сообщений пока нет',cal:'Расписание',res:'Результат',base:'Клиентская база',
+    sent:'отправлено',booked:'записались',rev:'доп. выручка',free:'пусто',days:d=>`${d} дн.`,
+    st:{ok:'подходит',recent:'был недавно',cool:'писали <6 мес.',stop:'отписан',sent:'отправлено',choosing:'выбирает время',booked:'записался',declined:'не сейчас',stopped:'отписался'},
+    rules:'Правила: только клиенты 45+ дней, только пустые будние часы, не чаще раза в 6 месяцев, СТОП — отписка.',real:'📱 реальный номер',
+    week:['вс','пн','вт','ср','чт','пт','сб'],sendErr:'не доставлено: ',hint:'Демо: бот работает прямо в браузере. Нажмите «Найти пустые окна» и отвечайте кнопками.'},
+  en:{scan:'Find empty slots',reset:'Reset',sim:'Simulator',twilio:'WhatsApp · Twilio',meta:'WhatsApp · Meta',owner:'Owner',ownerSub:'chat with Qaityp Kel',client:'Client',
+    empty:'Press “Find empty slots” or type “slots”',emptyC:'No messages yet',cal:'Schedule',res:'Result',base:'Client base',
+    sent:'offers sent',booked:'booked',rev:'extra revenue',free:'empty',days:d=>`${d} days`,
+    st:{ok:'eligible',recent:'visited recently',cool:'offered <6 mo.',stop:'unsubscribed',sent:'offer sent',choosing:'choosing time',booked:'booked',declined:'not now',stopped:'unsubscribed'},
+    rules:'Rules: only clients not seen 45+ days, only empty weekday hours, at most once per 6 months, STOP to unsubscribe.',real:'📱 real phone',
+    week:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],sendErr:'not delivered: ',hint:'Demo: the bot runs right in your browser. Press “Find empty slots” and reply with the buttons.'}
+};
+let S = null, t = L.ru, clientId = 'c1', lastSig = '';
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const fmt = s => esc(s).replace(/\*([^*\n]+)\*/g,'<b>$1</b>').replace(/_([^_\n]+)_/g,'<i>$1</i>');
+const money = n => Math.round(n).toLocaleString('ru-RU').replace(/ | /g,' ') + ' ₸';
+const hh = h => String(h).padStart(2,'0') + ':00';
+
+async function api(p, body){ if (window.LOCAL_API) return window.LOCAL_API(p, body); const r = await fetch(p,{method:body===undefined?'GET':'POST',headers:{'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)}); return r.json(); }
+const say = (party, text) => api('/api/say', {party, text}).then(load);
+
+function renderChat(el, party){
+  const list = (S.chats[party] || []);
+  if (!list.length){ el.innerHTML = `<div class="empty">${party==='owner'?t.empty:t.emptyC}</div>`; return; }
+  const lastOut = list.map(m=>m.dir).lastIndexOf('out');
+  el.innerHTML = list.map((m,i) => {
+    const time = new Date(m.at).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+    const opts = m.options && m.options.length ? `<div class="opts">${m.options.map(o=>`<button ${i!==lastOut?'disabled':''} data-party="${party}" data-v="${esc(o.id)}">${esc(o.title)}</button>`).join('')}</div>` : '';
+    return `<div class="m ${m.dir}">${fmt(m.text)}${m.footer?`<span class="foot">${esc(m.footer)}</span>`:''}${opts}${m.err?`<span class="err">${t.sendErr}${esc(m.err)}</span>`:''}<span class="meta">${time}${m.dir==='out'&&m.delivered?' ✓✓':''}</span></div>`;
+  }).join('');
+  el.scrollTop = el.scrollHeight;
+}
+
+function clientStatus(c){
+  if (c.status) return [t.st[c.status], c.status==='booked'?'ok':'b'];
+  return [t.st[c.reason], c.reason === 'ok' ? 'ok' : 'no'];
+}
+
+function render(){
+  t = L[S.lang] || L.ru;
+  document.documentElement.lang = S.lang;
+  $('mode').textContent = t[S.mode] || S.mode; $('mode').className = 'badge' + (S.mode==='sim'?'':' live');
+  $('scan').textContent = t.scan; $('reset').textContent = t.reset;
+  if (window.LOCAL_API) { $('lang').hidden = false; $('lang').textContent = S.lang === 'en' ? 'RU' : 'EN'; $('hint').hidden = false; $('hint').textContent = t.hint; }
+  $('ownerTitle').textContent = `${t.owner} · ${S.business.ownerName}`; $('ownerSub').textContent = t.ownerSub;
+  $('bizTitle').textContent = S.business.name;
+  $('calTitle').textContent = `${t.cal} · ${t.week[new Date(S.day+'T12:00:00Z').getUTCDay()]}, ${S.day.split('-').reverse().slice(0,2).join('.')}`;
+  $('resTitle').textContent = t.res; $('baseTitle').textContent = t.base; $('rulesNote').textContent = t.rules;
+
+  const opts = S.clients.filter(c => c.offered || c.real);
+  const ids = (opts.length ? opts : S.clients).map(c => c.id);
+  if (!ids.includes(clientId)) clientId = ids[0];
+  $('clientSel').innerHTML = (opts.length ? opts : S.clients).map(c => `<option value="${c.id}" ${c.id===clientId?'selected':''}>${esc(c.name)}${c.real?' 📱':''}</option>`).join('');
+  const cur = S.clients.find(c => c.id === clientId);
+  $('clientSub').textContent = `${t.client} · ${cur ? cur.name : ''}`;
+
+  renderChat($('ownerMsgs'), 'owner');
+  renderChat($('clientMsgs'), clientId);
+
+  let cal = `<tr><th></th>${S.masters.map(m=>`<th>${esc(m.name)}</th>`).join('')}</tr>`;
+  for (const h of S.hours){
+    cal += `<tr><td class="t">${hh(h)}</td>` + S.masters.map(m => {
+      const a = S.appointments.find(x => x.hour===h && x.masterId===m.id);
+      if (!a) return `<td class="free">${t.free}</td>`;
+      return `<td class="${a.via==='qaityp'?'qk':''}">${esc(a.clientName)}${a.via==='qaityp'?' ✓':''}</td>`;
+    }).join('') + '</tr>';
+  }
+  $('cal').innerHTML = cal;
+  $('stats').innerHTML = `<div class="stat"><b>${S.stats.sent}</b><span>${t.sent}</span></div><div class="stat"><b>${S.stats.booked}</b><span>${t.booked}</span></div><div class="stat"><b>+${money(S.stats.revenue)}</b><span>${t.rev}</span></div>`;
+  $('base').innerHTML = S.clients.map(c => { const [lbl, cls] = clientStatus(c);
+    return `<div class="cl"><span>${esc(c.name)} <span class="muted">· ${t.days(c.daysAgo)}${c.real?' · '+t.real:''}</span></span><span class="tag ${cls}">${lbl}</span></div>`; }).join('');
+}
+
+async function load(){
+  S = await api('/api/state');
+  const sig = JSON.stringify([S.chats, S.appointments.length, S.stats, clientId, S.proposal]);
+  if (sig !== lastSig){ lastSig = sig; render(); }
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('.opts button');
+  if (b && !b.disabled) say(b.dataset.party, b.dataset.v);
+});
+document.querySelectorAll('form').forEach(f => f.addEventListener('submit', e => {
+  e.preventDefault(); const i = f.querySelector('input'); const v = i.value.trim(); if (!v) return;
+  i.value = ''; say(f.dataset.party === 'owner' ? 'owner' : clientId, v);
+}));
+$('clientSel').addEventListener('change', e => { clientId = e.target.value; lastSig=''; load(); });
+$('scan').onclick = () => api('/api/scan', {}).then(load);
+$('reset').onclick = () => api('/api/reset', {}).then(() => { clientId='c1'; lastSig=''; load(); });
+$('lang').onclick = () => api('/api/lang', { lang: S.lang === 'en' ? 'ru' : 'en' }).then(() => { clientId='c1'; lastSig=''; load(); });
+load(); setInterval(load, 1200);
+</script>
+</body>
+</html>
