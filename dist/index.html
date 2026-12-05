@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Qaityp Kel — bot</title>
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjEwIDIyIDE0MCAxMjQiPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzA4OTFCMiIgc3Ryb2tlLXdpZHRoPSIxNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNODAgMTM2IEw4MCA5NCBDODAgNTggMzggNDYgMjggNzAgQzIwIDkwIDQ2IDEwMCA1NCA4MiIvPjxwYXRoIGQ9Ik04MCA5NCBDODAgNTggMTIyIDQ2IDEzMiA3MCBDMTQwIDkwIDExNCAxMDAgMTA2IDgyIi8+PC9nPjxjaXJjbGUgY3g9IjgwIiBjeT0iNDAiIHI9IjExIiBmaWxsPSIjRjJCNzA1Ii8+PC9zdmc+Cg==">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+  :root{--ink:#0E2A3B;--sub:#4A5B66;--brand:#0891B2;--brandD:#0E7490;--gold:#F2B705;--green:#16A34A;--greenBg:#DCFCE7;--red:#E5484D;
+    --cell:#E3EEF2;--bg:#F4F8FA;--chat:#EEF3F6;--out:#FFFFFF;--in:#D3EFF6;--line:#DCE6EB}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+  header{display:flex;align-items:center;gap:14px;padding:14px 24px;background:#fff;border-bottom:1px solid var(--line)}
+  header img{height:36px}
+  .wm{font-family:Unbounded,Inter,sans-serif;font-weight:600;font-size:22px;letter-spacing:-.02em}
+  .wm span{color:var(--brand)}
+  .badge{font-size:12px;font-weight:600;padding:4px 10px;border-radius:99px;background:var(--cell);color:var(--brandD)}
+  .badge.live{background:var(--greenBg);color:var(--green)}
+  header .sp{flex:1}
+  button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:9px 16px;font-weight:600}
+  .primary{background:var(--brand);color:#fff}.primary:hover{background:var(--brandD)}
+  .ghost{background:var(--cell);color:var(--ink)}
+  main{display:grid;grid-template-columns:minmax(300px,380px) minmax(300px,380px) 1fr;gap:20px;padding:20px 24px;align-items:start}
+  .card{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden}
+  .phone{display:flex;flex-direction:column;height:calc(100vh - 120px);min-height:520px}
+  .phead{display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--brandD);color:#fff}
+  .av{width:34px;height:34px;border-radius:50%;background:#fff;display:grid;place-items:center;flex:none}
+  .av img{width:24px}
+  .phead b{display:block;font-size:15px}.phead small{opacity:.85;font-size:12px}
+  .phead select{margin-left:auto;font:inherit;font-size:13px;border-radius:8px;border:0;padding:4px 6px}
+  .msgs{flex:1;overflow:auto;padding:14px;background:var(--chat);display:flex;flex-direction:column;gap:8px}
+  .m{max-width:88%;padding:8px 11px;border-radius:12px;font-size:14px;line-height:1.38;white-space:pre-wrap;box-shadow:0 1px 1px rgba(0,0,0,.06)}
+  .m.out{align-self:flex-start;background:var(--out);border-top-left-radius:4px}
+  .m.in{align-self:flex-end;background:var(--in);border-top-right-radius:4px}
+  .m .foot{display:block;margin-top:6px;font-size:12px;color:var(--sub)}
+  .m .meta{display:block;text-align:right;font-size:11px;color:var(--sub);margin-top:3px}
+  .m .err{display:block;color:var(--red);font-size:11px;margin-top:4px}
+  .opts{display:flex;flex-direction:column;gap:4px;margin-top:8px}
+  .opts button{background:#F1F8FA;color:var(--brandD);padding:7px 10px;border-radius:8px;font-size:13px;text-align:center}
+  .opts button:disabled{opacity:.55;cursor:default}
+  .empty{margin:auto;color:var(--sub);font-size:14px;text-align:center;padding:20px}
+  form{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line);background:#fff}
+  form input{flex:1;font:inherit;font-size:14px;padding:9px 12px;border:1px solid var(--line);border-radius:10px}
+  .side{display:flex;flex-direction:column;gap:20px}
+  .sec{padding:16px 18px}
+  h3{margin:0 0 12px;font-size:15px}
+  .muted{color:var(--sub);font-size:13px}
+  table.cal{border-collapse:separate;border-spacing:4px;width:100%}
+  .cal th{font-size:12px;color:var(--sub);font-weight:600;text-align:left}
+  .cal td{font-size:12px;border-radius:8px;padding:6px 8px;background:var(--cell);color:#2B4A5A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:140px}
+  .cal td.t{background:none;color:var(--sub);font-weight:600;width:48px}
+  .cal td.free{background:#fff;border:1.5px dashed #F0A8AA;color:var(--red)}
+  .cal td.qk{background:var(--greenBg);color:var(--green);font-weight:600}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .stat{background:var(--bg);border-radius:12px;padding:10px 12px}
+  .stat b{display:block;font-size:20px}.stat span{font-size:12px;color:var(--sub)}
+  .cl{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:6px 0;border-bottom:1px solid var(--line)}
+  .cl:last-child{border:0}
+  .tag{font-size:11px;font-weight:600;border-radius:99px;padding:2px 8px;white-space:nowrap}
+  .tag.ok{background:var(--greenBg);color:var(--green)}.tag.no{background:#F1F3F5;color:var(--sub)}.tag.b{background:var(--cell);color:var(--brandD)}
+  @media (max-width:1100px){main{grid-template-columns:1fr 1fr}.side{grid-column:1/-1}}
+  @media (max-width:1000px){#hint{display:none}}
+  @media (max-width:700px){main{grid-template-columns:minmax(0,1fr);padding:12px;gap:12px}.phone{height:72vh;min-height:420px}
+    header{flex-wrap:wrap;padding:10px 12px;gap:8px}header .sp{display:none}.wm{font-size:18px}button{padding:8px 12px}}
+</style>
+</head>
+<body>
+<header>
+  <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjEwIDIyIDE0MCAxMjQiPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzA4OTFCMiIgc3Ryb2tlLXdpZHRoPSIxNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNODAgMTM2IEw4MCA5NCBDODAgNTggMzggNDYgMjggNzAgQzIwIDkwIDQ2IDEwMCA1NCA4MiIvPjxwYXRoIGQ9Ik04MCA5NCBDODAgNTggMTIyIDQ2IDEzMiA3MCBDMTQwIDkwIDExNCAxMDAgMTA2IDgyIi8+PC9nPjxjaXJjbGUgY3g9IjgwIiBjeT0iNDAiIHI9IjExIiBmaWxsPSIjRjJCNzA1Ii8+PC9zdmc+Cg==" alt="">
+  <div class="wm">qaityp <span>kel</span></div>
+  <span class="badge" id="mode"></span>
+  <span class="muted" id="hint" hidden></span>
+  <div class="sp"></div>
+  <button class="ghost" id="lang" hidden></button>
+  <button class="primary" id="scan"></button>
+  <button class="ghost" id="reset"></button>
+</header>
+<main>
+  <section class="card phone">
+    <div class="phead"><div class="av"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjEwIDIyIDE0MCAxMjQiPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzA4OTFCMiIgc3Ryb2tlLXdpZHRoPSIxNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNODAgMTM2IEw4MCA5NCBDODAgNTggMzggNDYgMjggNzAgQzIwIDkwIDQ2IDEwMCA1NCA4MiIvPjxwYXRoIGQ9Ik04MCA5NCBDODAgNTggMTIyIDQ2IDEzMiA3MCBDMTQwIDkwIDExNCAxMDAgMTA2IDgyIi8+PC9nPjxjaXJjbGUgY3g9IjgwIiBjeT0iNDAiIHI9IjExIiBmaWxsPSIjRjJCNzA1Ii8+PC9zdmc+Cg==" alt=""></div><div><b id="ownerTitle"></b><small id="ownerSub"></small></div></div>
+    <div class="msgs" id="ownerMsgs"></div>
+    <form data-party="owner"><input autocomplete="off"><button class="primary">➤</button></form>
+  </section>
+  <section class="card phone">
+    <div class="phead"><div class="av"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjEwIDIyIDE0MCAxMjQiPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzA4OTFCMiIgc3Ryb2tlLXdpZHRoPSIxNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNODAgMTM2IEw4MCA5NCBDODAgNTggMzggNDYgMjggNzAgQzIwIDkwIDQ2IDEwMCA1NCA4MiIvPjxwYXRoIGQ9Ik04MCA5NCBDODAgNTggMTIyIDQ2IDEzMiA3MCBDMTQwIDkwIDExNCAxMDAgMTA2IDgyIi8+PC9nPjxjaXJjbGUgY3g9IjgwIiBjeT0iNDAiIHI9IjExIiBmaWxsPSIjRjJCNzA1Ii8+PC9zdmc+Cg==" alt=""></div><div><b id="bizTitle"></b><small id="clientSub"></small></div><select id="clientSel"></select></div>
+    <div class="msgs" id="clientMsgs"></div>
+    <form data-party="client"><input autocomplete="off"><button class="primary">➤</button></form>
+  </section>
+  <div class="side">
+    <section class="card sec"><h3 id="calTitle"></h3><table class="cal" id="cal"></table></section>
+    <section class="card sec"><h3 id="resTitle"></h3><div class="stats" id="stats"></div></section>
+    <section class="card sec"><h3 id="baseTitle"></h3><div id="base"></div><p class="muted" id="rulesNote"></p></section>
+  </div>
+</main>
+<script>
+{
+const process = { env: { CHANNEL: 'sim', LANG_BOT: 'ru' } };
+window.process = process;
+const __defs = {}, __mods = {};
+function require(name) {
+  const k = name.replace(/^.*\//, '').replace(/\.js$/, '');
+  if (__mods[k]) return __mods[k].exports;
+  if (!__defs[k]) return {};            // fs, path: not used in the browser
+  const m = { exports: {} }; __mods[k] = m; __defs[k](m, m.exports, require); return m.exports;
+}
+__defs["env"]=function(module,exports,require){
+// Minimal .env loader (no dependencies).
+const fs = require('fs');
+const path = require('path');
+
+function loadEnv(file = path.join(__dirname, '..', '.env')) {
+  if (!fs.existsSync(file)) return;
+  for (const raw of fs.readFileSync(file, 'utf8').split(/\r?\n/)) {
+    const line = raw.trim();
+    if (!line || line.startsWith('#')) continue;
+    const i = line.indexOf('=');
+    if (i < 0) continue;
+    const key = line.slice(0, i).trim();
+    let val = line.slice(i + 1).trim();
+    if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) val = val.slice(1, -1);
+    if (!(key in process.env)) process.env[key] = val;
+  }
+}
+
+// Phone numbers are kept as digits only, international format without "+": 77012345678
+function normPhone(p) {
+  if (!p) return '';
+  let d = String(p).replace(/^whatsapp:/, '').replace(/\D/g, '');
+  if (d.length === 11 && d.startsWith('8')) d = '7' + d.slice(1); // 8 701 ... -> 7 701 ...
+  if (d.length === 10) d = '7' + d;                                 // 701 ...   -> 7 701 ...
+  return d;
+}
+
+module.exports = { loadEnv, normPhone };
+
+};
+__defs["texts"]=function(module,exports,require){
+// All bot texts, Russian and English. Messages are {body, options?, footer?}.
+// options are rendered as WhatsApp buttons (Meta) or as "reply with a digit" lines (Twilio).
+const fmtMoney = n => Math.round(n).toLocaleString('ru-RU').replace(/ | /g, ' ');
+
+const RU = {
+  dayIn: ['в воскресенье', 'в понедельник', 'во вторник', 'в среду', 'в четверг', 'в пятницу', 'в субботу'],
+  dayOn: ['воскресенье', 'понедельник', 'вторник', 'среду', 'четверг', 'пятницу', 'субботу'],
+  dayShort: ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'],
+  months: ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'],
+  replyWithDigit: 'Ответьте цифрой:',
+  bonusPct: p => `скидка ${p}%`,
+  bonusTng: n => `скидка ${fmtMoney(n)} ₸`,
+
+  ownerProposal: ({ dayOn, dateStr, slots, n, bonus, potential, rules }) => ({
+    body: `📅 *Пустые окна на ${dayOn}, ${dateStr}:*\n` +
+      slots.map(s => `• ${s.time} — ${s.master}`).join('\n') +
+      `\n\n👥 *${n} клиентов* не были больше 45 дней. Предлагаю написать им: *${bonus}* за запись в эти окна.` +
+      `\n💰 Потенциал: до *${fmtMoney(potential)} ₸*.` +
+      `\n\n_${rules}_`,
+    options: [{ id: '1', title: 'Отправить' }, { id: '2', title: 'Изменить бонус' }, { id: '3', title: 'Пропустить' }],
+  }),
+  rules: 'Пишем только тем, кто не был 45+ дней, только на будние пустые часы и не чаще раза в 6 месяцев.',
+  ownerNoSlots: dayOn => ({ body: `На ${dayOn} пустых окон нет 👌 Писать никому не нужно.` }),
+  ownerNoClients: dayOn => ({ body: `На ${dayOn} есть пустые окна, но подходящих клиентов нет: все либо были недавно, либо уже получали предложение за последние 6 месяцев.` }),
+  ownerSent: n => ({ body: `📨 Отправил предложение *${n} клиентам*. Сообщу, как только кто-то запишется.` }),
+  ownerSkipped: { body: 'Хорошо, на этот раз пропускаем. Напишите «окна», чтобы проверить расписание снова.' },
+  ownerAskBonus: { body: 'Напишите новый бонус, например: *15%* или *1000 ₸*' },
+  ownerBadBonus: { body: 'Не понял бонус 🙂 Напишите, например: *15%* или *1000 ₸*' },
+  ownerBooked: ({ name, dayShort, time, master, filled, total, revenue }) => ({
+    body: `✅ *${name}* записался через Qaityp Kel\n${dayShort} ${time} · барбер ${master} · уже в CRM\n\nЗаполнено окон: *${filled} из ${total}* · +${fmtMoney(revenue)} ₸`,
+  }),
+  ownerDeclined: name => ({ body: `${name} ответил «не сейчас». Повторно не пишем ближайшие 6 месяцев.` }),
+  ownerStopped: name => ({ body: `${name} попросил больше не писать. Убрал из рассылок.` }),
+  ownerHelp: { body: '👋 Я Qaityp Kel, помощник владельца.\n\n*окна* — найти пустые окна и клиентов\n*итог* — результаты\n\nОбычно я сам пишу вам, когда в расписании появляются пустые часы.' },
+  ownerSummary: ({ sent, booked, revenue, fee }) => ({
+    body: `📊 *Итог*\nОтправлено предложений: ${sent}\nЗаписались: *${booked}*\nДоп. выручка: *+${fmtMoney(revenue)} ₸*`,
+  }),
+  ownerAlreadySent: { body: 'Предложение уже отправлено. Напишите «итог», чтобы посмотреть результаты.' },
+
+  clientOffer: ({ name, biz, dayIn, time, master, bonus }) => ({
+    body: `Здравствуйте, ${name}! 👋 Это ${biz}.\nДавно вас не видели, соскучились 🙂\n\n${dayIn[0].toUpperCase() + dayIn.slice(1)} в *${time}* свободен барбер ${master}. Для вас *${bonus}*.`,
+    options: [{ id: '1', title: `Записаться на ${time}` }, { id: '2', title: 'Другое время' }, { id: '3', title: 'Не сейчас' }],
+    footer: 'СТОП — больше не писать',
+  }),
+  clientBooked: ({ dayOn, dateStr, time, master, bonus, address }) => ({
+    body: `Готово! ✅ Вы записаны на ${dayOn}, ${dateStr}, *${time}*, барбер ${master}.\n${bonus[0].toUpperCase() + bonus.slice(1)} уже учтена.\n\n📍 ${address}. До встречи!`,
+  }),
+  clientAlternatives: (dayIn, alts, taken) => ({
+    body: (taken ? 'Это время уже заняли 😔 ' : '') + `Свободно ${dayIn}:`,
+    options: alts.map((a, i) => ({ id: String(i + 1), title: `${a.time} — ${a.master}` })),
+  }),
+  clientNoAlternatives: { body: 'К сожалению, свободного времени на этот день больше нет. Напишем, когда появятся окна 🙂' },
+  clientLater: { body: 'Хорошо! Будем рады видеть вас, когда будет удобно 🙂' },
+  clientStopped: { body: 'Вы отписаны, больше писать не будем.' },
+  clientDone: { body: 'Вы уже записаны 🙂 Если нужно что-то изменить, позвоните нам.' },
+  clientRepeat: 'Не совсем понял 🙂',
+  unknown: { body: 'Здравствуйте! Это демо-бот Qaityp Kel.' },
+};
+
+const EN = {
+  dayIn: ['on Sunday', 'on Monday', 'on Tuesday', 'on Wednesday', 'on Thursday', 'on Friday', 'on Saturday'],
+  dayOn: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+  dayShort: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+  months: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+  replyWithDigit: 'Reply with a number:',
+  bonusPct: p => `${p}% off`,
+  bonusTng: n => `${fmtMoney(n)} ₸ off`,
+
+  ownerProposal: ({ dayOn, dateStr, slots, n, bonus, potential, rules }) => ({
+    body: `📅 *Empty slots on ${dayOn}, ${dateStr}:*\n` +
+      slots.map(s => `• ${s.time} — ${s.master}`).join('\n') +
+      `\n\n👥 *${n} clients* haven't been in for over 45 days. Shall I message them with *${bonus}* for booking these slots?` +
+      `\n💰 Potential: up to *${fmtMoney(potential)} ₸*.` +
+      `\n\n_${rules}_`,
+    options: [{ id: '1', title: 'Send' }, { id: '2', title: 'Change bonus' }, { id: '3', title: 'Skip' }],
+  }),
+  rules: 'We only message clients not seen in 45+ days, only for empty weekday hours, at most once per 6 months.',
+  ownerNoSlots: dayOn => ({ body: `No empty slots on ${dayOn} 👌 No need to message anyone.` }),
+  ownerNoClients: dayOn => ({ body: `There are empty slots on ${dayOn}, but no matching clients: everyone was in recently or already got an offer in the last 6 months.` }),
+  ownerSent: n => ({ body: `📨 Sent the offer to *${n} clients*. I'll tell you as soon as someone books.` }),
+  ownerSkipped: { body: 'OK, skipping this time. Type "slots" to check the schedule again.' },
+  ownerAskBonus: { body: 'Type the new bonus, for example: *15%* or *1000 ₸*' },
+  ownerBadBonus: { body: "I didn't get the bonus 🙂 Type, for example: *15%* or *1000 ₸*" },
+  ownerBooked: ({ name, dayShort, time, master, filled, total, revenue }) => ({
+    body: `✅ *${name}* booked via Qaityp Kel\n${dayShort} ${time} · barber ${master} · already in the CRM\n\nSlots filled: *${filled} of ${total}* · +${fmtMoney(revenue)} ₸`,
+  }),
+  ownerDeclined: name => ({ body: `${name} replied "not now". We won't message them again for 6 months.` }),
+  ownerStopped: name => ({ body: `${name} asked not to be messaged. Removed from offers.` }),
+  ownerHelp: { body: "👋 I'm Qaityp Kel, the owner's assistant.\n\n*slots* — find empty slots and clients\n*summary* — results\n\nUsually I message you myself when the schedule has empty hours." },
+  ownerSummary: ({ sent, booked, revenue }) => ({
+    body: `📊 *Summary*\nOffers sent: ${sent}\nBooked: *${booked}*\nExtra revenue: *+${fmtMoney(revenue)} ₸*`,
+  }),
+  ownerAlreadySent: { body: 'The offer is already sent. Type "summary" to see the results.' },
+
+  clientOffer: ({ name, biz, dayIn, time, master, bonus }) => ({
+    body: `Hi ${name}! 👋 It's ${biz}.\nWe haven't seen you in a while, we miss you 🙂\n\nBarber ${master} is free ${dayIn} at *${time}*. You get *${bonus}*.`,
+    options: [{ id: '1', title: `Book ${time}` }, { id: '2', title: 'Another time' }, { id: '3', title: 'Not now' }],
+    footer: 'Reply STOP to unsubscribe',
+  }),
+  clientBooked: ({ dayOn, dateStr, time, master, bonus, address }) => ({
+    body: `Done! ✅ You're booked for ${dayOn}, ${dateStr}, *${time}*, barber ${master}.\n${bonus[0].toUpperCase() + bonus.slice(1)} is already applied.\n\n📍 ${address}. See you there!`,
+  }),
+  clientAlternatives: (dayIn, alts, taken) => ({
+    body: (taken ? 'That time was just taken 😔 ' : '') + `Free ${dayIn}:`,
+    options: alts.map((a, i) => ({ id: String(i + 1), title: `${a.time} — ${a.master}` })),
+  }),
+  clientNoAlternatives: { body: "Sorry, there's no free time left that day. We'll message you when slots open up 🙂" },
+  clientLater: { body: "No problem! We'll be glad to see you whenever it suits you 🙂" },
+  clientStopped: { body: "You're unsubscribed. We won't message you again." },
+  clientDone: { body: "You're already booked 🙂 Call us if you need to change anything." },
+  clientRepeat: "Sorry, I didn't get that 🙂",
+  unknown: { body: "Hi! This is the Qaityp Kel demo bot." },
+};
+
+const T = () => ((process.env.LANG_BOT || 'ru').toLowerCase() === 'en' ? EN : RU);
+
+// Plain-text rendering (Twilio / logs): body + numbered options + footer
+function renderText(msg) {
+  let s = msg.body;
+  if (msg.options && msg.options.length) s += `\n\n${T().replyWithDigit}\n` + msg.options.map(o => `${o.id} — ${o.title}`).join('\n');
+  if (msg.footer) s += `\n\n${msg.footer}`;
+  return s;
+}
+
+module.exports = { T, renderText, fmtMoney };
+
+};
+__defs["crm"]=function(module,exports,require){
+// Test CRM: one barbershop, three barbers, one working day, a client base.
+// A real adapter (YCLIENTS / Altegio) would implement the same functions.
+const { normPhone } = require('./env');
+
+const DAY_MS = 24 * 3600 * 1000;
+const HOURS = [10, 11, 12, 13, 14, 15, 16, 17, 18, 19];
+
+// Current date in Almaty, as YYYY-MM-DD
+function almatyToday() {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Almaty' }).format(new Date());
+}
+function addDays(iso, n) {
+  const d = new Date(iso + 'T12:00:00Z');
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+function weekday(iso) { return new Date(iso + 'T12:00:00Z').getUTCDay(); } // 0 = Sun
+function isWeekday(iso) { const w = weekday(iso); return w >= 1 && w <= 5; }
+
+// The day the bot fills: today (if TARGET_DAY=today and it's a weekday) or the next weekday.
+function targetDay() {
+  const today = almatyToday();
+  if ((process.env.TARGET_DAY || 'next') === 'today' && isWeekday(today)) return today;
+  let d = addDays(today, 1);
+  while (!isWeekday(d)) d = addDays(d, 1);
+  return d;
+}
+
+let state;
+
+function reset() {
+  const lang = (process.env.LANG_BOT || 'ru').toLowerCase();
+  const en = lang === 'en';
+  const day = targetDay();
+  const today = almatyToday();
+  const ago = n => addDays(today, -n);
+
+  const masters = en
+    ? [{ id: 'm1', name: 'Arman' }, { id: 'm2', name: 'Timur' }, { id: 'm3', name: 'Yerlan' }]
+    : [{ id: 'm1', name: 'Арман' }, { id: 'm2', name: 'Тимур' }, { id: 'm3', name: 'Ерлан' }];
+
+  // Empty cells on the target day: [masterId, hour]
+  const EMPTY = [['m1', 14], ['m1', 17], ['m2', 11], ['m2', 15], ['m3', 16]];
+  const regulars = en
+    ? ['Aidos', 'Marat', 'Bekzat', 'Olzhas', 'Dias', 'Erbol', 'Kanat', 'Azamat', 'Serik', 'Timur K.', 'Nursultan', 'Arman S.', 'Yerzhan', 'Dauren', 'Samat', 'Ilyas', 'Madi', 'Zhan', 'Alisher', 'Beibit', 'Askar', 'Rustem', 'Miras', 'Adil', 'Talgat']
+    : ['Айдос', 'Марат', 'Бекзат', 'Олжас', 'Диас', 'Ербол', 'Канат', 'Азамат', 'Серик', 'Тимур К.', 'Нурсултан', 'Арман С.', 'Ержан', 'Даурен', 'Самат', 'Ильяс', 'Мади', 'Жан', 'Алишер', 'Бейбит', 'Аскар', 'Рустем', 'Мирас', 'Адиль', 'Талгат'];
+
+  const appointments = [];
+  let k = 0;
+  for (const m of masters) for (const h of HOURS) {
+    if (EMPTY.some(([mid, hh]) => mid === m.id && hh === h)) continue;
+    appointments.push({ id: 'a' + appointments.length, date: day, hour: h, masterId: m.id, clientName: regulars[k++ % regulars.length], service: en ? 'haircut' : 'стрижка', via: 'crm' });
+  }
+
+  const ownerPhone = normPhone(process.env.OWNER_PHONE);
+  const demoPhone = normPhone(process.env.DEMO_CLIENT_PHONE);
+
+  // Clients. phone = null means "fake client": messages to them only appear in the log.
+  const C = (id, name, lastVisitDaysAgo, masterId, extra = {}) =>
+    ({ id, name, phone: null, lastVisit: ago(lastVisitDaysAgo), masterId, lastOfferAt: null, optOut: false, ...extra });
+  const clients = en ? [
+    C('c1', 'Daniyar', 52, 'm1', { phone: demoPhone || null, demo: true }),
+    C('c2', 'Alibek', 61, 'm2'),
+    C('c3', 'Nurlan', 78, 'm3'),
+    C('c4', 'Ruslan', 49, 'm1'),
+    C('c5', 'Sanzhar', 93, 'm2'),
+    C('c6', 'Askhat', 57, 'm3'),
+    C('c7', 'Aidos', 12, 'm1'),                                   // recent client: not "lost"
+    C('c8', 'Marat', 30, 'm2'),                                   // 30 days: below the 45-day rule
+    C('c9', 'Yerbol', 70, 'm1', { lastOfferAt: ago(40) }),        // offered 40 days ago: 6-month rule
+    C('c10', 'Kairat', 66, 'm3', { optOut: true }),               // replied STOP earlier
+  ] : [
+    C('c1', 'Данияр', 52, 'm1', { phone: demoPhone || null, demo: true }),
+    C('c2', 'Алибек', 61, 'm2'),
+    C('c3', 'Нурлан', 78, 'm3'),
+    C('c4', 'Руслан', 49, 'm1'),
+    C('c5', 'Санжар', 93, 'm2'),
+    C('c6', 'Асхат', 57, 'm3'),
+    C('c7', 'Айдос', 12, 'm1'),
+    C('c8', 'Марат', 30, 'm2'),
+    C('c9', 'Ербол', 70, 'm1', { lastOfferAt: ago(40) }),
+    C('c10', 'Кайрат', 66, 'm3', { optOut: true }),
+  ];
+
+  state = {
+    business: {
+      name: process.env.BUSINESS_NAME || 'Sakal Barber',
+      address: process.env.BUSINESS_ADDRESS || (en ? '10 Abay Ave' : 'пр. Абая, 10'),
+      ownerName: process.env.OWNER_NAME || (en ? 'Aidana' : 'Айдана'),
+      ownerPhone,
+      avgTicket: Number(process.env.AVG_TICKET || 6000),
+    },
+    day, today, hours: HOURS, masters, appointments, clients,
+  };
+  return state;
+}
+
+const get = () => state;
+const master = id => state.masters.find(m => m.id === id);
+const client = id => state.clients.find(c => c.id === id);
+const clientByPhone = p => { const n = normPhone(p); return n ? state.clients.find(c => c.phone === n) : null; };
+
+function freeSlots(date = state.day) {
+  const out = [];
+  for (const h of state.hours) for (const m of state.masters) {
+    if (!state.appointments.some(a => a.date === date && a.hour === h && a.masterId === m.id)) out.push({ date, hour: h, masterId: m.id });
+  }
+  return out;
+}
+function isFree(slot) {
+  return !state.appointments.some(a => a.date === slot.date && a.hour === slot.hour && a.masterId === slot.masterId);
+}
+function book(slot, c, via = 'qaityp') {
+  if (!isFree(slot)) return null;
+  const a = { id: 'a' + state.appointments.length, ...slot, clientName: c.name, clientId: c.id, service: '', via, at: new Date().toISOString() };
+  state.appointments.push(a);   // the future booking itself excludes the client from new offers
+  return a;
+}
+const daysSince = iso => Math.round((new Date(state.today + 'T12:00:00Z') - new Date(iso + 'T12:00:00Z')) / DAY_MS);
+
+module.exports = { reset, get, master, client, clientByPhone, freeSlots, isFree, book, daysSince, isWeekday, weekday };
+
+};
+__defs["bot"]=function(module,exports,require){
+// Bot logic: find empty slots, pick clients by the anti-abuse rules, talk to the owner and the clients.
+const crm = require('./crm');
+const { T } = require('./texts');
+
+const RETURN_AFTER_DAYS = () => Number(process.env.RETURN_AFTER_DAYS || 45);
+const OFFER_COOLDOWN_DAYS = () => Number(process.env.OFFER_COOLDOWN_DAYS || 180);
+const MAX_OFFERS = () => Number(process.env.MAX_OFFERS || 6);
+
+let send = () => {};          // set by server: send(partyKey, msg)
+let st;                       // bot state
+
+function reset() {
+  crm.reset();
+  st = {
+    proposal: null,           // { slots, candidates, bonus, status: pending|sent|skipped }
+    ownerAwait: null,         // 'bonus' while waiting for a new bonus
+    offers: {},               // clientId -> { slot, status: sent|choosing|booked|declined|stopped, alts }
+    stats: { sent: 0, booked: 0, revenue: 0 },
+  };
+}
+
+const fmtTime = h => String(h).padStart(2, '0') + ':00';
+function dateStr(iso) { const [, m, d] = iso.split('-').map(Number); return `${d} ${T().months[m - 1]}`; }
+const slotView = s => ({ time: fmtTime(s.hour), master: crm.master(s.masterId).name });
+
+function bonusText(b) { return b.type === 'pct' ? T().bonusPct(b.value) : T().bonusTng(b.value); }
+function parseBonus(text) {
+  const t = text.replace(/\s/g, '');
+  let m = t.match(/^(\d{1,2})%$/) || t.match(/^-?(\d{1,2})%/);
+  if (m) return { type: 'pct', value: Number(m[1]) };
+  m = t.match(/^(\d{3,6})(₸|тг|тенге|kzt)?$/i);
+  if (m) return { type: 'tng', value: Number(m[1]) };
+  return null;
+}
+function defaultBonus() { return parseBonus(process.env.BONUS || '10%') || { type: 'pct', value: 10 }; }
+
+// --- Rules -------------------------------------------------------------
+function eligibleClients() {
+  const s = crm.get();
+  return s.clients.filter(c =>
+    !c.optOut &&
+    crm.daysSince(c.lastVisit) >= RETURN_AFTER_DAYS() &&
+    (!c.lastOfferAt || crm.daysSince(c.lastOfferAt) >= OFFER_COOLDOWN_DAYS()) &&
+    !s.appointments.some(a => a.clientId === c.id && a.date >= s.today)
+  ).sort((a, b) => (b.demo ? 1 : 0) - (a.demo ? 1 : 0) || crm.daysSince(a.lastVisit) - crm.daysSince(b.lastVisit))
+   .slice(0, MAX_OFFERS());
+}
+// Prefer a free slot with the client's usual barber that nobody else was offered yet,
+// then any slot not offered yet, then (more clients than slots) the usual barber's slot again.
+function slotFor(c, slots, taken) {
+  const free = slots.filter(s => crm.isFree(s));
+  return free.find(s => s.masterId === c.masterId && !taken.has(s)) || free.find(s => !taken.has(s))
+    || free.find(s => s.masterId === c.masterId) || free[0];
+}
+
+// --- Owner side ---------------------------------------------------------
+function scan() {
+  const s = crm.get();
+  const t = T();
+  const w = crm.weekday(s.day);
+  if (!crm.isWeekday(s.day)) return send('owner', t.ownerNoSlots(t.dayOn[w]));
+  const slots = crm.freeSlots(s.day);
+  if (!slots.length) return send('owner', t.ownerNoSlots(t.dayOn[w]));
+  const candidates = eligibleClients();
+  if (!candidates.length) return send('owner', t.ownerNoClients(t.dayOn[w]));
+  st.proposal = { slots, candidates: candidates.map(c => c.id), bonus: st.proposal?.bonus || defaultBonus(), status: 'pending' };
+  sendProposal();
+}
+
+function sendProposal() {
+  const s = crm.get(); const t = T(); const p = st.proposal;
+  send('owner', t.ownerProposal({
+    dayOn: t.dayOn[crm.weekday(s.day)], dateStr: dateStr(s.day),
+    slots: p.slots.map(slotView), n: p.candidates.length, bonus: bonusText(p.bonus),
+    potential: Math.min(p.slots.length, p.candidates.length) * s.business.avgTicket, rules: t.rules,
+  }));
+}
+
+function sendOffers() {
+  const s = crm.get(); const t = T(); const p = st.proposal;
+  p.status = 'sent';
+  let n = 0;
+  const taken = new Set();
+  for (const id of p.candidates) {
+    const c = crm.client(id);
+    const slot = slotFor(c, p.slots, taken);
+    if (!slot) continue;
+    taken.add(slot);
+    c.lastOfferAt = s.today;
+    st.offers[id] = { slot, status: 'sent', alts: [] };
+    const v = slotView(slot);
+    send(id, t.clientOffer({ name: c.name, biz: s.business.name, dayIn: t.dayIn[crm.weekday(slot.date)], time: v.time, master: v.master, bonus: bonusText(p.bonus) }));
+    n++;
+  }
+  st.stats.sent += n;
+  send('owner', t.ownerSent(n));
+}
+
+function onOwner(text) {
+  const t = T(); const raw = text.trim(); const low = raw.toLowerCase();
+  if (st.ownerAwait === 'bonus') {
+    const b = parseBonus(raw);
+    if (!b) return send('owner', t.ownerBadBonus);
+    st.ownerAwait = null; st.proposal.bonus = b;
+    return sendProposal();
+  }
+  if (/^(окна|окно|slots?|scan|старт|start)$/.test(low)) return scan();
+  if (/^(итог|итоги|summary|stats?)$/.test(low)) return send('owner', t.ownerSummary(st.stats));
+  const p = st.proposal;
+  if (p && p.status === 'pending') {
+    if (/^(1|отправить|send)$/.test(low)) return sendOffers();
+    if (/^(2|изменить бонус|change bonus)$/.test(low)) { st.ownerAwait = 'bonus'; return send('owner', t.ownerAskBonus); }
+    if (/^(3|пропустить|skip)$/.test(low)) { p.status = 'skipped'; return send('owner', t.ownerSkipped); }
+  }
+  if (p && p.status === 'sent' && /^[123]$/.test(low)) return send('owner', t.ownerAlreadySent);
+  return send('owner', t.ownerHelp);
+}
+
+// --- Client side --------------------------------------------------------
+function bookFor(c, slot) {
+  const s = crm.get(); const t = T(); const o = st.offers[c.id];
+  if (!crm.book(slot, c)) return false;
+  o.status = 'booked'; o.slot = slot;
+  st.stats.booked++; st.stats.revenue += s.business.avgTicket;
+  const v = slotView(slot); const w = crm.weekday(slot.date);
+  send(c.id, t.clientBooked({ dayOn: t.dayOn[w], dateStr: dateStr(slot.date), time: v.time, master: v.master, bonus: bonusText(st.proposal.bonus), address: s.business.address }));
+  const filled = st.proposal.slots.filter(x => !crm.isFree(x)).length;
+  send('owner', t.ownerBooked({ name: c.name, dayShort: t.dayShort[w], time: v.time, master: v.master, filled, total: st.proposal.slots.length, revenue: st.stats.revenue }));
+  return true;
+}
+
+function offerAlternatives(c, taken) {
+  const t = T(); const o = st.offers[c.id];
+  const alts = st.proposal.slots.filter(s => crm.isFree(s) && !(s === o.slot && taken)).slice(0, 3);
+  if (!alts.length) { o.status = 'declined'; return send(c.id, t.clientNoAlternatives); }
+  o.status = 'choosing'; o.alts = alts;
+  send(c.id, t.clientAlternatives(t.dayIn[crm.weekday(alts[0].date)], alts.map(slotView), taken));
+}
+
+function onClient(c, text) {
+  const t = T(); const low = text.trim().toLowerCase();
+  const o = st.offers[c.id];
+  if (/^(стоп|stop|отписаться|unsubscribe)$/.test(low)) {
+    c.optOut = true; if (o) o.status = 'stopped';
+    send(c.id, t.clientStopped);
+    return send('owner', t.ownerStopped(c.name));
+  }
+  if (!o) return send(c.id, t.unknown);
+  if (o.status === 'booked') return send(c.id, t.clientDone);
+  if (o.status === 'choosing') {
+    const i = Number(low) - 1;
+    const slot = o.alts[i];
+    if (!slot) return send(c.id, t.clientAlternatives(t.dayIn[crm.weekday(o.alts[0].date)], o.alts.map(slotView), false));
+    if (!bookFor(c, slot)) return offerAlternatives(c, true);
+    return;
+  }
+  if (/^(1|записаться.*|book.*)$/.test(low)) { if (!bookFor(c, o.slot)) offerAlternatives(c, true); return; }
+  if (/^(2|другое время|another time)$/.test(low)) return offerAlternatives(c, false);
+  if (/^(3|не сейчас|not now)$/.test(low)) { o.status = 'declined'; send(c.id, t.clientLater); return send('owner', t.ownerDeclined(c.name)); }
+  const v = slotView(o.slot); const s = crm.get();
+  const again = t.clientOffer({ name: c.name, biz: s.business.name, dayIn: t.dayIn[crm.weekday(o.slot.date)], time: v.time, master: v.master, bonus: bonusText(st.proposal.bonus) });
+  send(c.id, { ...again, body: t.clientRepeat });
+}
+
+// Entry point for every incoming message. party = 'owner' | clientId
+function onMessage(party, text) {
+  if (party === 'owner') return onOwner(text);
+  const c = crm.client(party);
+  if (c) return onClient(c, text);
+}
+
+module.exports = {
+  reset, scan, onMessage,
+  setSender: fn => { send = fn; },
+  state: () => st,
+};
+
+};
+__defs["channels"]=function(module,exports,require){
+// Delivery channels: sim (only the local simulator), twilio (WhatsApp Sandbox), meta (WhatsApp Cloud API).
+// Every message is also kept in the chat log, so the simulator page mirrors the real WhatsApp chats.
+const { normPhone } = require('./env');
+const { renderText } = require('./texts');
+
+const MODE = () => (process.env.CHANNEL || 'sim').toLowerCase();
+const log = {};                                     // partyKey -> [{dir, text, options, footer, at, err}]
+const push = (party, m) => { (log[party] ||= []).push({ ...m, at: new Date().toISOString() }); };
+
+async function twilioSend(phone, msg) {
+  const sid = process.env.TWILIO_ACCOUNT_SID, token = process.env.TWILIO_AUTH_TOKEN;
+  const from = 'whatsapp:+' + normPhone(process.env.TWILIO_WHATSAPP_FROM || '14155238886');
+  const body = new URLSearchParams({ From: from, To: 'whatsapp:+' + phone, Body: renderText(msg) });
+  const r = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${sid}/Messages.json`, {
+    method: 'POST', body,
+    headers: { Authorization: 'Basic ' + Buffer.from(`${sid}:${token}`).toString('base64') },
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(`Twilio ${r.status}: ${j.code || ''} ${j.message || ''}`.trim());
+  return j.sid;
+}
+
+async function metaSend(phone, msg) {
+  const url = `https://graph.facebook.com/${process.env.META_API_VERSION || 'v25.0'}/${process.env.META_PHONE_NUMBER_ID}/messages`;
+  const opts = msg.options || [];
+  // WhatsApp reply buttons: up to 3, titles up to 20 characters
+  const asButtons = opts.length > 0 && opts.length <= 3 && opts.every(o => o.title.length <= 20);
+  const payload = asButtons ? {
+    messaging_product: 'whatsapp', to: phone, type: 'interactive',
+    interactive: {
+      type: 'button', body: { text: msg.body.slice(0, 1024) },
+      ...(msg.footer ? { footer: { text: msg.footer.slice(0, 60) } } : {}),
+      action: { buttons: opts.map(o => ({ type: 'reply', reply: { id: o.id, title: o.title } })) },
+    },
+  } : { messaging_product: 'whatsapp', to: phone, type: 'text', text: { body: renderText(msg) } };
+  const r = await fetch(url, {
+    method: 'POST', body: JSON.stringify(payload),
+    headers: { Authorization: 'Bearer ' + process.env.META_ACCESS_TOKEN, 'Content-Type': 'application/json' },
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(`Meta ${r.status}: ${j.error?.code || ''} ${j.error?.message || ''}`.trim());
+  return j.messages?.[0]?.id;
+}
+
+// phoneOf(party) returns the real phone or null (fake clients only live in the simulator).
+function makeSender(phoneOf) {
+  return (party, msg) => {
+    const entry = { dir: 'out', text: msg.body, options: msg.options, footer: msg.footer };
+    push(party, entry);
+    const phone = phoneOf(party);
+    const mode = MODE();
+    if (mode === 'sim' || !phone) return;
+    const fn = mode === 'twilio' ? twilioSend : mode === 'meta' ? metaSend : null;
+    if (!fn) return;
+    fn(phone, msg).then(id => { entry.delivered = id || true; })
+      .catch(e => { entry.err = e.message; console.error(`[send ${party}]`, e.message); });
+  };
+}
+
+// Twilio without a public URL: poll the Messages API for incoming WhatsApp messages.
+function startTwilioPolling(onIncoming) {
+  const sid = process.env.TWILIO_ACCOUNT_SID, token = process.env.TWILIO_AUTH_TOKEN;
+  const to = 'whatsapp:+' + normPhone(process.env.TWILIO_WHATSAPP_FROM || '14155238886');
+  const seen = new Set();
+  const started = Date.now() - 5000;
+  const auth = 'Basic ' + Buffer.from(`${sid}:${token}`).toString('base64');
+  let warned = false;
+  const tick = async () => {
+    try {
+      const r = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${sid}/Messages.json?To=${encodeURIComponent(to)}&PageSize=20`, { headers: { Authorization: auth } });
+      const j = await r.json();
+      if (!r.ok) throw new Error(`Twilio ${r.status}: ${j.message || ''}`);
+      warned = false;
+      const fresh = (j.messages || [])
+        .filter(m => m.direction === 'inbound' && !seen.has(m.sid) && new Date(m.date_created).getTime() >= started)
+        .reverse();
+      for (const m of fresh) { seen.add(m.sid); onIncoming(m.from, m.body || ''); }
+    } catch (e) { if (!warned) { console.error('[twilio poll]', e.message); warned = true; } }
+    setTimeout(tick, 2500);
+  };
+  tick();
+}
+
+module.exports = { MODE, log, push, makeSender, startTwilioPolling, clear: () => { for (const k in log) delete log[k]; } };
+
+};
+__defs["app"]=function(module,exports,require){
+// Glue between the bot, the CRM and the channels. Used by the server and by the standalone web demo.
+const { normPhone } = require('./env');
+const crm = require('./crm');
+const bot = require('./bot');
+const ch = require('./channels');
+
+function phoneOf(party) {
+  if (party === 'owner') return crm.get().business.ownerPhone || null;
+  return crm.client(party)?.phone || null;
+}
+function partyOf(phone) {
+  const n = normPhone(phone);
+  if (!n) return null;
+  if (n === crm.get().business.ownerPhone) return 'owner';
+  return crm.clientByPhone(n)?.id || null;
+}
+
+function init() { bot.setSender(ch.makeSender(phoneOf)); bot.reset(); }
+function reset() { ch.clear(); bot.reset(); }
+
+function incoming(party, text, source) {
+  ch.push(party, { dir: 'in', text, source });
+  try { bot.onMessage(party, text); } catch (e) { console.error('[bot]', e); }
+}
+function incomingFromPhone(phone, text) {
+  const party = partyOf(phone);
+  if (!party) { console.log(`[in] unknown number ${normPhone(phone)}: ${text}`); return; }
+  console.log(`[in] ${party}: ${text}`);
+  incoming(party, text, 'whatsapp');
+}
+
+function stateJson() {
+  const s = crm.get(); const b = bot.state();
+  const after = Number(process.env.RETURN_AFTER_DAYS || 45), cool = Number(process.env.OFFER_COOLDOWN_DAYS || 180);
+  return {
+    mode: ch.MODE(), lang: (process.env.LANG_BOT || 'ru').toLowerCase(),
+    business: { name: s.business.name, ownerName: s.business.ownerName, ownerPhone: !!s.business.ownerPhone },
+    day: s.day, hours: s.hours, masters: s.masters,
+    appointments: s.appointments.filter(a => a.date === s.day).map(a => ({ hour: a.hour, masterId: a.masterId, clientName: a.clientName, via: a.via })),
+    clients: s.clients.map(c => ({
+      id: c.id, name: c.name, daysAgo: crm.daysSince(c.lastVisit), real: !!c.phone, offered: !!b.offers[c.id], status: b.offers[c.id]?.status || null,
+      reason: c.optOut ? 'stop' : crm.daysSince(c.lastVisit) < after ? 'recent'
+        : (c.lastOfferAt && crm.daysSince(c.lastOfferAt) < cool) ? 'cool' : 'ok',
+    })),
+    proposal: b.proposal && { status: b.proposal.status, slots: b.proposal.slots.length, candidates: b.proposal.candidates.length },
+    stats: b.stats, chats: ch.log,
+  };
+}
+
+module.exports = { init, reset, incoming, incomingFromPhone, stateJson, scan: () => bot.scan() };
+
+};
+const app = require('app');
+app.init();
+const clone = o => JSON.parse(JSON.stringify(o));
+window.LOCAL_API = async (p, body) => {
+  if (p === '/api/state') return clone(app.stateJson());
+  if (p === '/api/scan') { app.scan(); return { ok: true }; }
+  if (p === '/api/reset') { app.reset(); return { ok: true }; }
+  if (p === '/api/lang') { process.env.LANG_BOT = body.lang === 'en' ? 'en' : 'ru'; app.reset(); return { ok: true }; }
+  if (p === '/api/say') { app.incoming(body.party, String(body.text), 'simulator'); return { ok: true }; }
+  return { error: 'unknown' };
+};
+}
+</script>
+<script>
+const L = {
+  ru:{scan:'Найти пустые окна',reset:'Сброс',sim:'Симулятор',twilio:'WhatsApp · Twilio',meta:'WhatsApp · Meta',owner:'Владелец',ownerSub:'чат с Qaityp Kel',client:'Клиент',
+    empty:'Нажмите «Найти пустые окна» или напишите «окна»',emptyC:'Сообщений пока нет',cal:'Расписание',res:'Результат',base:'Клиентская база',
+    sent:'отправлено',booked:'записались',rev:'доп. выручка',free:'пусто',days:d=>`${d} дн.`,
+    st:{ok:'подходит',recent:'был недавно',cool:'писали <6 мес.',stop:'отписан',sent:'отправлено',choosing:'выбирает время',booked:'записался',declined:'не сейчас',stopped:'отписался'},
+    rules:'Правила: только клиенты 45+ дней, только пустые будние часы, не чаще раза в 6 месяцев, СТОП — отписка.',real:'📱 реальный номер',
+    week:['вс','пн','вт','ср','чт','пт','сб'],sendErr:'не доставлено: ',hint:'Демо: бот работает прямо в браузере. Нажмите «Найти пустые окна» и отвечайте кнопками.'},
+  en:{scan:'Find empty slots',reset:'Reset',sim:'Simulator',twilio:'WhatsApp · Twilio',meta:'WhatsApp · Meta',owner:'Owner',ownerSub:'chat with Qaityp Kel',client:'Client',
+    empty:'Press “Find empty slots” or type “slots”',emptyC:'No messages yet',cal:'Schedule',res:'Result',base:'Client base',
+    sent:'offers sent',booked:'booked',rev:'extra revenue',free:'empty',days:d=>`${d} days`,
+    st:{ok:'eligible',recent:'visited recently',cool:'offered <6 mo.',stop:'unsubscribed',sent:'offer sent',choosing:'choosing time',booked:'booked',declined:'not now',stopped:'unsubscribed'},
+    rules:'Rules: only clients not seen 45+ days, only empty weekday hours, at most once per 6 months, STOP to unsubscribe.',real:'📱 real phone',
+    week:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],sendErr:'not delivered: ',hint:'Demo: the bot runs right in your browser. Press “Find empty slots” and reply with the buttons.'}
+};
+let S = null, t = L.ru, clientId = 'c1', lastSig = '';
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const fmt = s => esc(s).replace(/\*([^*\n]+)\*/g,'<b>$1</b>').replace(/_([^_\n]+)_/g,'<i>$1</i>');
+const money = n => Math.round(n).toLocaleString('ru-RU').replace(/ | /g,' ') + ' ₸';
+const hh = h => String(h).padStart(2,'0') + ':00';
+
+async function api(p, body){ if (window.LOCAL_API) return window.LOCAL_API(p, body); const r = await fetch(p,{method:body===undefined?'GET':'POST',headers:{'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)}); return r.json(); }
+const say = (party, text) => api('/api/say', {party, text}).then(load);
+
+function renderChat(el, party){
+  const list = (S.chats[party] || []);
+  if (!list.length){ el.innerHTML = `<div class="empty">${party==='owner'?t.empty:t.emptyC}</div>`; return; }
+  const lastOut = list.map(m=>m.dir).lastIndexOf('out');
+  el.innerHTML = list.map((m,i) => {
+    const time = new Date(m.at).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+    const opts = m.options && m.options.length ? `<div class="opts">${m.options.map(o=>`<button ${i!==lastOut?'disabled':''} data-party="${party}" data-v="${esc(o.id)}">${esc(o.title)}</button>`).join('')}</div>` : '';
+    return `<div class="m ${m.dir}">${fmt(m.text)}${m.footer?`<span class="foot">${esc(m.footer)}</span>`:''}${opts}${m.err?`<span class="err">${t.sendErr}${esc(m.err)}</span>`:''}<span class="meta">${time}${m.dir==='out'&&m.delivered?' ✓✓':''}</span></div>`;
+  }).join('');
+  el.scrollTop = el.scrollHeight;
+}
+
+function clientStatus(c){
+  if (c.status) return [t.st[c.status], c.status==='booked'?'ok':'b'];
+  return [t.st[c.reason], c.reason === 'ok' ? 'ok' : 'no'];
+}
+
+function render(){
+  t = L[S.lang] || L.ru;
+  document.documentElement.lang = S.lang;
+  $('mode').textContent = t[S.mode] || S.mode; $('mode').className = 'badge' + (S.mode==='sim'?'':' live');
+  $('scan').textContent = t.scan; $('reset').textContent = t.reset;
+  if (window.LOCAL_API) { $('lang').hidden = false; $('lang').textContent = S.lang === 'en' ? 'RU' : 'EN'; $('hint').hidden = false; $('hint').textContent = t.hint; }
+  $('ownerTitle').textContent = `${t.owner} · ${S.business.ownerName}`; $('ownerSub').textContent = t.ownerSub;
+  $('bizTitle').textContent = S.business.name;
+  $('calTitle').textContent = `${t.cal} · ${t.week[new Date(S.day+'T12:00:00Z').getUTCDay()]}, ${S.day.split('-').reverse().slice(0,2).join('.')}`;
+  $('resTitle').textContent = t.res; $('baseTitle').textContent = t.base; $('rulesNote').textContent = t.rules;
+
+  const opts = S.clients.filter(c => c.offered || c.real);
+  const ids = (opts.length ? opts : S.clients).map(c => c.id);
+  if (!ids.includes(clientId)) clientId = ids[0];
+  $('clientSel').innerHTML = (opts.length ? opts : S.clients).map(c => `<option value="${c.id}" ${c.id===clientId?'selected':''}>${esc(c.name)}${c.real?' 📱':''}</option>`).join('');
+  const cur = S.clients.find(c => c.id === clientId);
+  $('clientSub').textContent = `${t.client} · ${cur ? cur.name : ''}`;
+
+  renderChat($('ownerMsgs'), 'owner');
+  renderChat($('clientMsgs'), clientId);
+
+  let cal = `<tr><th></th>${S.masters.map(m=>`<th>${esc(m.name)}</th>`).join('')}</tr>`;
+  for (const h of S.hours){
+    cal += `<tr><td class="t">${hh(h)}</td>` + S.masters.map(m => {
+      const a = S.appointments.find(x => x.hour===h && x.masterId===m.id);
+      if (!a) return `<td class="free">${t.free}</td>`;
+      return `<td class="${a.via==='qaityp'?'qk':''}">${esc(a.clientName)}${a.via==='qaityp'?' ✓':''}</td>`;
+    }).join('') + '</tr>';
+  }
+  $('cal').innerHTML = cal;
+  $('stats').innerHTML = `<div class="stat"><b>${S.stats.sent}</b><span>${t.sent}</span></div><div class="stat"><b>${S.stats.booked}</b><span>${t.booked}</span></div><div class="stat"><b>+${money(S.stats.revenue)}</b><span>${t.rev}</span></div>`;
+  $('base').innerHTML = S.clients.map(c => { const [lbl, cls] = clientStatus(c);
+    return `<div class="cl"><span>${esc(c.name)} <span class="muted">· ${t.days(c.daysAgo)}${c.real?' · '+t.real:''}</span></span><span class="tag ${cls}">${lbl}</span></div>`; }).join('');
+}
+
+async function load(){
+  S = await api('/api/state');
+  const sig = JSON.stringify([S.chats, S.appointments.length, S.stats, clientId, S.proposal]);
+  if (sig !== lastSig){ lastSig = sig; render(); }
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('.opts button');
+  if (b && !b.disabled) say(b.dataset.party, b.dataset.v);
+});
+document.querySelectorAll('form').forEach(f => f.addEventListener('submit', e => {
+  e.preventDefault(); const i = f.querySelector('input'); const v = i.value.trim(); if (!v) return;
+  i.value = ''; say(f.dataset.party === 'owner' ? 'owner' : clientId, v);
+}));
+$('clientSel').addEventListener('change', e => { clientId = e.target.value; lastSig=''; load(); });
+$('scan').onclick = () => api('/api/scan', {}).then(load);
+$('reset').onclick = () => api('/api/reset', {}).then(() => { clientId='c1'; lastSig=''; load(); });
+$('lang').onclick = () => api('/api/lang', { lang: S.lang === 'en' ? 'ru' : 'en' }).then(() => { clientId='c1'; lastSig=''; load(); });
+load(); setInterval(load, 1200);
+</script>
+</body>
+</html>
